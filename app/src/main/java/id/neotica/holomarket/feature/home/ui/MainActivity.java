@@ -23,6 +23,7 @@ import org.json.JSONObject;
 import java.util.List;
 
 import id.neotica.holomarket.R;
+import id.neotica.holomarket.feature.applist.ui.AppListActivity;
 import id.neotica.holomarket.feature.auth.login.ui.LoginActivity;
 import id.neotica.holomarket.feature.downloads.ui.DownloadsActivity;
 import id.neotica.holomarket.feature.home.contract.HomeView;
@@ -81,7 +82,8 @@ public class MainActivity extends Activity implements HomeView {
             }
         });
 
-        TopBarHelper.setup(this, getString(R.string.app_name), false);
+        TopBarHelper.setup(this, getString(R.string.app_name), false, 0, null,
+                R.drawable.ic_search, searchListener());
     }
 
     @Override
@@ -92,7 +94,19 @@ public class MainActivity extends Activity implements HomeView {
                     public void onClick(View v) {
                         startActivity(new Intent(MainActivity.this, SettingsActivity.class));
                     }
-                });
+                },
+                R.drawable.ic_search, searchListener());
+    }
+
+    private View.OnClickListener searchListener() {
+        return new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(MainActivity.this, AppListActivity.class);
+                intent.putExtra(AppListActivity.INTENT_SEARCH_MODE, true);
+                startActivity(intent);
+            }
+        };
     }
 
     @Override

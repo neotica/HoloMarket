@@ -161,6 +161,7 @@ public class AppListPresenterTest {
 
         assertTrue(presenter.lastUrl.contains("page=1"));
         assertTrue(presenter.lastUrl.contains("&search=hello"));
+        assertFalse(presenter.lastUrl.contains("category="));
     }
 
     @Test

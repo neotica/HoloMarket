@@ -43,6 +43,7 @@ public class AppListActivity extends Activity implements AppListView {
     private static final String INTENT_URL_TOPIC = "URL_TOPIC";
     private static final String INTENT_PACKAGE_NAME = "PACKAGE_NAME";
     public static final String INTENT_SEARCH_QUERY = "SEARCH_QUERY";
+    public static final String INTENT_SEARCH_MODE = "SEARCH_MODE";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,8 +66,12 @@ public class AppListActivity extends Activity implements AppListView {
             initialQuery = intent.getStringExtra(INTENT_SEARCH_QUERY);
         }
 
+        boolean searchMode = intent != null && intent.getBooleanExtra(INTENT_SEARCH_MODE, false);
+
         String categoryTitle = getString(R.string.applist_title);
-        if (currentCategory != null && currentCategory.length() > 0) {
+        if (searchMode) {
+            categoryTitle = getString(R.string.search_title);
+        } else if (currentCategory != null && currentCategory.length() > 0) {
             String displayName = intent.getStringExtra(INTENT_URL_TOPIC + "_DISPLAY");
             if (displayName != null && displayName.length() > 0) {
                 categoryTitle = displayName;
@@ -89,6 +94,17 @@ public class AppListActivity extends Activity implements AppListView {
         View searchRow = findViewById(R.id.search_row);
         if (developerMode) {
             searchRow.setVisibility(View.GONE);
+        }
+
+        if (searchMode) {
+            etSearch.requestFocus();
+            etSearch.post(new Runnable() {
+                @Override
+                public void run() {
+                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT);
+                }
+            });
         }
 
         listView = (ListView) findViewById(R.id.lv_main);

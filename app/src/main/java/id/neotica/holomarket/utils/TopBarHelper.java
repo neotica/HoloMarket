@@ -13,14 +13,21 @@ import id.neotica.holomarket.R;
 public class TopBarHelper {
 
     public static void setup(Activity activity, String title, boolean showBack) {
-        setup(activity, title, showBack, 0, null);
+        setup(activity, title, showBack, 0, null, 0, null);
+    }
+
+    public static void setup(Activity activity, String title, boolean showBack,
+                             int actionIconRes, View.OnClickListener actionListener) {
+        setup(activity, title, showBack, actionIconRes, actionListener, 0, null);
     }
 
     public static void setup(final Activity activity, String title, boolean showBack,
-                             int actionIconRes, View.OnClickListener actionListener) {
+                             int actionIconRes, View.OnClickListener actionListener,
+                             int searchIconRes, View.OnClickListener searchListener) {
         TextView tvTitle = (TextView) activity.findViewById(R.id.top_bar_title);
         ImageButton btnBack = (ImageButton) activity.findViewById(R.id.top_bar_back);
         ImageButton btnAction = (ImageButton) activity.findViewById(R.id.top_bar_action);
+        ImageButton btnSearch = (ImageButton) activity.findViewById(R.id.top_bar_search);
 
         if (tvTitle != null) {
             tvTitle.setText(title);
@@ -50,6 +57,16 @@ public class TopBarHelper {
             }
         }
 
+        if (btnSearch != null) {
+            if (searchIconRes != 0 && searchListener != null) {
+                btnSearch.setImageResource(searchIconRes);
+                btnSearch.setVisibility(View.VISIBLE);
+                btnSearch.setOnClickListener(searchListener);
+            } else {
+                btnSearch.setVisibility(View.GONE);
+            }
+        }
+
         int tintColor = Color.WHITE;
 
         if (btnBack != null) {
@@ -57,6 +74,9 @@ public class TopBarHelper {
         }
         if (btnAction != null && btnAction.getVisibility() == View.VISIBLE) {
             tintDrawable(btnAction, tintColor);
+        }
+        if (btnSearch != null && btnSearch.getVisibility() == View.VISIBLE) {
+            tintDrawable(btnSearch, tintColor);
         }
     }
 

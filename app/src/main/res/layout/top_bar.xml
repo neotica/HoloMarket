@@ -7,6 +7,17 @@
     android:orientation="horizontal">
 
     <ImageButton
+        android:id="@+id/top_bar_search"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_focusable"
+        android:src="@drawable/ic_search"
+        android:scaleType="center"
+        android:contentDescription="@string/applist_search"
+        android:layout_gravity="start"
+        android:visibility="gone" />
+
+    <ImageButton
         android:id="@+id/top_bar_back"
         android:layout_width="48dp"
         android:layout_height="48dp"
