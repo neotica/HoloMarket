@@ -38,7 +38,8 @@ That's it — no `id-token`, no token, no audience, no enrollment.
 ## How it works
 
 1. Your CI uploads the APK (plus optional `repository`, `tag`, `changelog`).
-2. HoloMarket parses the APK to read the package name and version, then:
+2. HoloMarket parses the APK to read the package name, version, and SDK bounds
+   (`min`/`target`/`max`); the owner sees them on the draft. Then:
     - not newer than the published version → `200` no-op;
     - same version already awaiting review → `200` no-op;
     - otherwise → **creates a moderation draft** (`202`).
