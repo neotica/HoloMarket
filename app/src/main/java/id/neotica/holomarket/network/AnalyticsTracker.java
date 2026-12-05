@@ -4,9 +4,12 @@ import android.content.Context;
 import android.os.AsyncTask;
 import android.util.Log;
 
+import org.json.JSONObject;
+
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Map;
 
 import id.neotica.holomarket.BuildConfig;
 import id.neotica.holomarket.utils.AuthManager;
@@ -15,8 +18,14 @@ public class AnalyticsTracker {
 
     private static final String TAG = "AnalyticsTracker";
     static final String EVENTS_URL = BuildConfig.NEOMETRICS_BASE_URL + "/analytics/events";
+    static final String SOURCE_SERVICE = "holomarket";
 
     public static void track(Context context, String eventType, String eventName) {
+        track(context, eventType, eventName, null);
+    }
+
+    public static void track(Context context, String eventType, String eventName,
+                             Map<String, String> properties) {
         Log.d(TAG, "track(" + eventType + ", " + eventName + ")");
 
         final AuthManager auth = new AuthManager(context);
@@ -26,12 +35,12 @@ public class AnalyticsTracker {
         }
 
         final String token = auth.getToken();
-        final String fEventType = eventType;
-        final String fEventName = eventName;
         if (token == null) {
             Log.w(TAG, "skip — token is null");
             return;
         }
+
+        final String body = buildBody(eventType, eventName, properties);
 
         Log.d(TAG, "POST " + EVENTS_URL);
 
@@ -48,10 +57,6 @@ public class AnalyticsTracker {
                     conn.setConnectTimeout(5000);
                     conn.setReadTimeout(5000);
 
-                    String body = "{\"event_type\":\"" + fEventType
-                            + "\",\"event_name\":\"" + fEventName
-                            + "\",\"source_service\":\"neostore\"}";
-
                     OutputStream os = conn.getOutputStream();
                     os.write(body.getBytes("UTF-8"));
                     os.flush();
@@ -66,5 +71,25 @@ public class AnalyticsTracker {
                 return null;
             }
         }.execute();
+    }
+
+    static String buildBody(String eventType, String eventName, Map<String, String> properties) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("event_type", eventType);
+            body.put("event_name", eventName);
+            body.put("source_service", SOURCE_SERVICE);
+
+            if (properties != null && properties.size() > 0) {
+                JSONObject props = new JSONObject();
+                for (Map.Entry<String, String> entry : properties.entrySet()) {
+                    props.put(entry.getKey(), entry.getValue() == null ? "" : entry.getValue());
+                }
+                body.put("properties", props);
+            }
+            return body.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
     }
 }

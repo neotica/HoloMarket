@@ -8,6 +8,8 @@ import android.net.Uri;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.Collections;
+
 import id.neotica.holomarket.BuildConfig;
 import id.neotica.holomarket.feature.detail.domain.AppDetailModel;
 import id.neotica.holomarket.model.VersionModel;
@@ -127,7 +129,8 @@ public class AppDetailPresenter {
             fileName = "update_v" + version.versionCode + ".apk";
         }
 
-        AnalyticsTracker.track(context, "download", "app_downloaded");
+        AnalyticsTracker.track(context, "download", "app_downloaded",
+                Collections.singletonMap("package_name", packageName));
 
         String appTitle = (detail != null && detail.title != null) ? detail.title : "App";
         String icon = (detail != null && detail.iconUrl != null) ? detail.iconUrl : "";
