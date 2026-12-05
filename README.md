@@ -68,7 +68,7 @@ NEOMETRICS_BASE_URL
 
 - **CI** (`.github/workflows/ci.yml`) — builds a debug APK and runs the unit tests on pushes and pull requests to `main`/`master`. The APK is uploaded as a workflow artifact.
 - **Release** (`.github/workflows/release.yml`) — runs on `v*` tags and via manual dispatch. It builds a release APK, verifies the signature, uploads an artifact, and attaches `HoloMarket-<tag>.apk` to the GitHub Release. Tags of the form `v<versionName>.<suffix>` (e.g. `v1.5.0.1`) and four-component versions (e.g. `v1.5.1.2`) are published as **prereleases**.
-- **Store publishing** — stable (non-prerelease) tags also push the same APK to HoloMarket via `neotica/holomarket-publish@v1` using GitHub OIDC (no shared secrets), once the app's repository is enrolled and auto-publish is enabled.
+- **Store publishing** — stable (non-prerelease) tags also push the same APK to HoloMarket via GitHub OIDC (no shared secrets) by calling `POST {BASE_URL}/developer/publish`, once the app's repository is enrolled and auto-publish is enabled.
 
 Both workflows inject `local.properties` from repository secrets (Settings → Secrets and variables → Actions), using bare URLs without quotes:
 

@@ -143,8 +143,24 @@ jobs:
 
       - name: Publish to HoloMarket
         if: github.ref_type == 'tag' && steps.version.outputs.prerelease == 'false'
-        uses: neotica/holomarket-publish@v1
-        with:
-          apk_path: dist/${{ steps.version.outputs.apk-name }}
-          tag: ${{ github.ref_name }}
-          endpoint: ${{ secrets.BASE_URL }}
+        env:
+          PUBLISH_URL: ${{ secrets.BASE_URL }}/developer/publish
+          APK_PATH: dist/${{ steps.version.outputs.apk-name }}
+        run: |
+          set -euo pipefail
+          OIDC=$(curl -fsS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=holomarket" | jq -r .value)
+          echo "::add-mask::${OIDC}"
+
+          HTTP=$(curl -sS -o /tmp/publish-response.txt -w "%{http_code}" \
+            -X POST "$PUBLISH_URL" \
+            -H "Authorization: Bearer ${OIDC}" \
+            -F "file=@${APK_PATH}" \
+            -F "tag=${GITHUB_REF_NAME}")
+
+          echo "HoloMarket publish responded HTTP ${HTTP}"
+          cat /tmp/publish-response.txt || true
+          case "$HTTP" in
+            200|202) ;;
+            *) exit 1 ;;
+          esac
