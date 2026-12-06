@@ -23,10 +23,12 @@ public class AppDetailModel {
     public final List<VersionModel> versions;
     public final double averageRating;
     public final int totalReviews;
+    public final boolean verified;
 
     public AppDetailModel(String packageName, String title, String description, String iconUrl,
                           String developer, List<String> categories, List<String> screenshots,
-                          List<VersionModel> versions, double averageRating, int totalReviews) {
+                          List<VersionModel> versions, double averageRating, int totalReviews,
+                          boolean verified) {
         this.packageName = packageName;
         this.title = title;
         this.description = description;
@@ -37,6 +39,7 @@ public class AppDetailModel {
         this.versions = versions;
         this.averageRating = averageRating;
         this.totalReviews = totalReviews;
+        this.verified = verified;
     }
 
     public static AppDetailModel fromJson(String packageName, JSONObject obj) {
@@ -86,9 +89,10 @@ public class AppDetailModel {
 
         double averageRating = obj.optDouble("average_rating", 0);
         int totalReviews = obj.optInt("total_reviews", 0);
+        boolean verified = obj.optBoolean("verified", false);
 
         return new AppDetailModel(packageName, title, description, iconUrl, developer,
-                categories, screenshots, versions, averageRating, totalReviews);
+                categories, screenshots, versions, averageRating, totalReviews, verified);
     }
 
     /**

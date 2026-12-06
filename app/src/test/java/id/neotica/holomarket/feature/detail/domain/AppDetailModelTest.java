@@ -4,6 +4,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class AppDetailModelTest {
@@ -15,7 +16,7 @@ public class AppDetailModelTest {
                 + "\"screenshots\":[\"/s1.png\",\"/s2.png\"],"
                 + "\"versions\":[{\"version_name\":\"1.0\",\"version_code\":5,\"file_url\":\"/a.apk\"},"
                 + "{\"version_name\":\"2.0\",\"version_code\":9,\"file_url\":\"/b.apk\"}],"
-                + "\"average_rating\":4.5,\"total_reviews\":10}";
+                + "\"average_rating\":4.5,\"total_reviews\":10,\"verified\":true}";
 
         AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject(json));
 
@@ -31,6 +32,14 @@ public class AppDetailModelTest {
         assertEquals(9, m.latestVersionCode());
         assertEquals(4.5, m.averageRating, 0.001);
         assertEquals(10, m.totalReviews);
+        assertTrue(m.verified);
+    }
+
+    @Test
+    public void fromJson_verifiedFalseByDefault() throws Exception {
+        AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject("{}"));
+
+        assertFalse(m.verified);
     }
 
     @Test

@@ -39,6 +39,15 @@
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
+                <ImageView
+                    android:id="@+id/iv_detail_verified"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginLeft="6dp"
+                    android:src="@drawable/ic_verified"
+                    android:contentDescription="@string/detail_verified"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
             <TextView

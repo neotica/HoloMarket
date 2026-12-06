@@ -2,7 +2,7 @@
 <resources>
     <string name="applist_title">App List</string>
     <string name="search_title">Search</string>
-    <string name="applist_search_hint">Search apps and games...</string>
+    <string name="applist_search_hint">Search Apps</string>
     <string name="applist_search">Search</string>
     <string name="applist_load_more">Load More Apps</string>
     <string name="applist_all_loaded">All items are loaded.</string>

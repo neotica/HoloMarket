@@ -56,6 +56,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
 
     private TextView tvTitle, tvDesc, tvDeveloper, tvCategories, tvScreenshotsLabel, tvReadMore;
     private ImageView ivIcon;
+    private ImageView ivDetailVerified;
     private LinearLayout llVersions;
     private HorizontalScrollView hsvScreenshots;
     private LinearLayout llScreenshots;
@@ -106,6 +107,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
         tvDeveloper = (TextView) findViewById(R.id.tv_detail_developer);
         tvCategories = (TextView) findViewById(R.id.tv_detail_categories);
         ivIcon = (ImageView) findViewById(R.id.iv_detail_icon);
+        ivDetailVerified = (ImageView) findViewById(R.id.iv_detail_verified);
         llVersions = (LinearLayout) findViewById(R.id.ll_versions);
         btDownload = (Button) findViewById(R.id.bt_download);
         llDownloadProgress = (LinearLayout) findViewById(R.id.ll_download_progress);
@@ -219,6 +221,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
     @Override
     public void renderAppDetail(final AppDetailModel detail) {
         tvTitle.setText(detail.title);
+        ivDetailVerified.setVisibility(detail.verified ? View.VISIBLE : View.GONE);
 
         TextView topBarTitle = (TextView) findViewById(R.id.top_bar_title);
         if (topBarTitle != null) {
