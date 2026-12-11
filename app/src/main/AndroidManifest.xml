@@ -7,7 +7,7 @@
 
     <application
         android:name=".NeostoreApp"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
@@ -17,9 +17,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".feature.auth.login.ui.LoginActivity" />
-        <activity android:name=".feature.auth.forgotpassword.ui.ForgotPasswordActivity" />
-        <activity android:name=".feature.auth.register.ui.RegisterActivity" />
+        <activity
+            android:name=".feature.auth.login.ui.LoginActivity"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".feature.auth.forgotpassword.ui.ForgotPasswordActivity"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".feature.auth.register.ui.RegisterActivity"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".feature.settings.ui.SettingsActivity" />
         <activity android:name=".feature.category.ui.CategoriesActivity" />
         <activity android:name=".feature.detail.ui.AppDetailActivity" />
