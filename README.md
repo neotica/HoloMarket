@@ -30,7 +30,7 @@ Built to solve the TLS/SSL certificate deprecation wall that breaks standard web
 - **Browse apps** by category with paginated feeds and collections
 - **Featured apps** carousels (home + categories)
 - **Search** apps and games from the home top bar; tap a developer to list their apps
-- **App detail** page with screenshots, version history, developer, install state (Download / Update / Open), an Uninstall button when the app is installed, and a Verified App badge when the store marks the app as CI-published
+- **App detail** page with screenshots, version history, developer, install state (Download / Update / Open), an Uninstall button when the app is installed, a Verified App badge when the store marks the app as CI-published, and a Required Android version line
 - **Ratings & reviews** — rate an app; update or delete your own review (login required)
 - **APK download** via the downloads manager (`DownloadService`) with progress notifications, cancel, and auto-install
 - **Authentication** (login / register / forgot password) with JWT stored in `SharedPreferences`

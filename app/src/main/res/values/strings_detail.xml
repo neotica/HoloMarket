@@ -14,7 +14,7 @@
     <string name="detail_delete_review">Delete</string>
     <string name="detail_version_history">Version History:</string>
     <string name="detail_version">Version %1$s (%2$d)</string>
-    <string name="detail_min_sdk">Min SDK: %1$d</string>
+    <string name="detail_min_sdk">Required Android: %1$s</string>
     <string name="detail_categories">Categories: %1$s</string>
     <string name="detail_rating_your">Your rating: %1$d &#183; %2$s</string>
     <string name="detail_rating_prompt">Tap a star to rate &#183; %1$s</string>

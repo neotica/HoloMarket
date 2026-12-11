@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class AppDetailModelTest {
@@ -40,6 +41,28 @@ public class AppDetailModelTest {
         AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject("{}"));
 
         assertFalse(m.verified);
+    }
+
+    @Test
+    public void latestMinSdk_returnsNewestVersionMinSdk() throws Exception {
+        String json = "{\"versions\":["
+                + "{\"version_code\":5,\"min_sdk\":7},"
+                + "{\"version_code\":9,\"min_sdk\":10},"
+                + "{\"version_code\":7,\"min_sdk\":8}]}";
+
+        AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject(json));
+
+        assertEquals(9, m.latestVersionCode());
+        assertEquals(10, m.latestMinSdk());
+    }
+
+    @Test
+    public void latestMinSdk_noVersions_returnsMinusOne() throws Exception {
+        AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject("{}"));
+
+        assertNull(m.latestVersion());
+        assertEquals(-1, m.latestVersionCode());
+        assertEquals(-1, m.latestMinSdk());
     }
 
     @Test

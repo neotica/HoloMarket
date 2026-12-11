@@ -96,16 +96,34 @@ public class AppDetailModel {
     }
 
     /**
-     * @return the highest version code, or -1 when there are no versions.
+     * @return the version with the highest version code, or null when there are no versions.
      */
-    public int latestVersionCode() {
+    public VersionModel latestVersion() {
+        VersionModel latest = null;
         int max = -1;
         for (int i = 0; i < versions.size(); i++) {
             VersionModel version = versions.get(i);
             if (version != null && version.versionCode > max) {
                 max = version.versionCode;
+                latest = version;
             }
         }
-        return max;
+        return latest;
+    }
+
+    /**
+     * @return the highest version code, or -1 when there are no versions.
+     */
+    public int latestVersionCode() {
+        VersionModel latest = latestVersion();
+        return latest != null ? latest.versionCode : -1;
+    }
+
+    /**
+     * @return the latest version's minimum SDK, or -1 when there are no versions.
+     */
+    public int latestMinSdk() {
+        VersionModel latest = latestVersion();
+        return latest != null ? latest.minSdk : -1;
     }
 }

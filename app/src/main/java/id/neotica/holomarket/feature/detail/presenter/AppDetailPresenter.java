@@ -186,19 +186,7 @@ public class AppDetailPresenter {
     }
 
     private VersionModel latestVersion() {
-        if (detail == null) {
-            return null;
-        }
-        VersionModel latest = null;
-        int maxVersionCode = -1;
-        for (int i = 0; i < detail.versions.size(); i++) {
-            VersionModel current = detail.versions.get(i);
-            if (current != null && current.versionCode > maxVersionCode) {
-                maxVersionCode = current.versionCode;
-                latest = current;
-            }
-        }
-        return latest;
+        return detail != null ? detail.latestVersion() : null;
     }
 
     private InstallState computeInstallState(AppDetailModel detail) {

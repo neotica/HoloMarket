@@ -49,12 +49,14 @@ import id.neotica.holomarket.feature.detail.presenter.AppDetailPresenter;
 import id.neotica.holomarket.feature.detail.presenter.RatingsPresenter;
 import id.neotica.holomarket.feature.applist.ui.AppListActivity;
 import id.neotica.holomarket.feature.downloads.service.DownloadService;
+import id.neotica.holomarket.utils.AndroidVersionMapper;
 import id.neotica.holomarket.utils.ImageUrlHelper;
 import id.neotica.holomarket.utils.TopBarHelper;
 
 public class AppDetailActivity extends Activity implements RatingsView, AppDetailView {
 
     private TextView tvTitle, tvDesc, tvDeveloper, tvCategories, tvScreenshotsLabel, tvReadMore;
+    private TextView tvMinAndroidVersion;
     private ImageView ivIcon;
     private ImageView ivDetailVerified;
     private LinearLayout llVersions;
@@ -104,6 +106,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
 
         tvTitle = (TextView) findViewById(R.id.tv_detail_title);
         tvDesc = (TextView) findViewById(R.id.tv_detail_desc);
+        tvMinAndroidVersion = (TextView) findViewById(R.id.tv_detail_min_android);
         tvDeveloper = (TextView) findViewById(R.id.tv_detail_developer);
         tvCategories = (TextView) findViewById(R.id.tv_detail_categories);
         ivIcon = (ImageView) findViewById(R.id.iv_detail_icon);
@@ -222,6 +225,15 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
     public void renderAppDetail(final AppDetailModel detail) {
         tvTitle.setText(detail.title);
         ivDetailVerified.setVisibility(detail.verified ? View.VISIBLE : View.GONE);
+
+        int latestMinSdk = detail.latestMinSdk();
+        if (latestMinSdk > 0) {
+            tvMinAndroidVersion.setText(getString(R.string.detail_min_sdk,
+                    AndroidVersionMapper.fromSdkLevel(latestMinSdk).displayName()));
+            tvMinAndroidVersion.setVisibility(View.VISIBLE);
+        } else {
+            tvMinAndroidVersion.setVisibility(View.GONE);
+        }
 
         TextView topBarTitle = (TextView) findViewById(R.id.top_bar_title);
         if (topBarTitle != null) {
@@ -455,7 +467,13 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
             versionDownloadButtons.add(btnVersionDownload);
 
             tvVersionName.setText(getString(R.string.detail_version, vm.versionName, vm.versionCode));
-            tvMinSdk.setText(getString(R.string.detail_min_sdk, vm.minSdk));
+            if (vm.minSdk > 0) {
+                tvMinSdk.setText(getString(R.string.detail_min_sdk,
+                        AndroidVersionMapper.fromSdkLevel(vm.minSdk).displayName()));
+                tvMinSdk.setVisibility(View.VISIBLE);
+            } else {
+                tvMinSdk.setVisibility(View.GONE);
+            }
 
             if (vm.changelog != null && vm.changelog.length() > 0) {
                 tvChangelog.setText(vm.changelog);
