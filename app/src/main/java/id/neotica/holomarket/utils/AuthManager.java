@@ -16,6 +16,7 @@ public class AuthManager {
     private static final String KEY_EXPIRATION_TIME = "expiration_time";
     private static final String KEY_ADULT_CONTENT = "adult_content_enabled";
     private static final String KEY_USERNAME = "username";
+    private static final String KEY_OS_SSO_OPTED_OUT = "os_sso_opted_out";
 
     private SharedPreferences prefs;
 
@@ -24,7 +25,11 @@ public class AuthManager {
     }
 
     public void saveToken(String token) {
-        prefs.edit().putString(KEY_TOKEN, token).commit();
+        SharedPreferences.Editor editor = prefs.edit().putString(KEY_TOKEN, token);
+        if (token != null && token.length() > 0) {
+            editor.putBoolean(KEY_OS_SSO_OPTED_OUT, false);
+        }
+        editor.commit();
     }
 
     public String getToken() {
@@ -73,7 +78,16 @@ public class AuthManager {
                 .remove(KEY_REFRESH_TOKEN)
                 .remove(KEY_EXPIRATION_TIME)
                 .remove(KEY_USERNAME)
+                .putBoolean(KEY_OS_SSO_OPTED_OUT, true)
                 .commit();
+    }
+
+    public boolean isOsSsoOptedOut() {
+        return prefs.getBoolean(KEY_OS_SSO_OPTED_OUT, false);
+    }
+
+    public void setOsSsoOptedOut(boolean optedOut) {
+        prefs.edit().putBoolean(KEY_OS_SSO_OPTED_OUT, optedOut).commit();
     }
 
     public void saveAdultContentEnabled(boolean enabled) {

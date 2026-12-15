@@ -43,6 +43,7 @@ public class AuthManagerTest {
     public void saveToken_storesToPrefs() {
         auth.saveToken("my.jwt.token");
         verify(mockEditor).putString("jwt_token", "my.jwt.token");
+        verify(mockEditor).putBoolean("os_sso_opted_out", false);
         verify(mockEditor).commit();
     }
 
@@ -153,6 +154,41 @@ public class AuthManagerTest {
         verify(mockEditor).remove("refresh_token");
         verify(mockEditor).remove("expiration_time");
         verify(mockEditor).remove("username");
+        verify(mockEditor).putBoolean("os_sso_opted_out", true);
+        verify(mockEditor).commit();
+    }
+
+    @Test
+    public void osSsoOptedOut_falseByDefault() {
+        when(mockPrefs.getBoolean("os_sso_opted_out", false)).thenReturn(false);
+        assertFalse(auth.isOsSsoOptedOut());
+    }
+
+    @Test
+    public void osSsoOptedOut_returnsStoredTrue() {
+        when(mockPrefs.getBoolean("os_sso_opted_out", false)).thenReturn(true);
+        assertTrue(auth.isOsSsoOptedOut());
+    }
+
+    @Test
+    public void setOsSsoOptedOut_true_persists() {
+        auth.setOsSsoOptedOut(true);
+        verify(mockEditor).putBoolean("os_sso_opted_out", true);
+        verify(mockEditor).commit();
+    }
+
+    @Test
+    public void setOsSsoOptedOut_false_persists() {
+        auth.setOsSsoOptedOut(false);
+        verify(mockEditor).putBoolean("os_sso_opted_out", false);
+        verify(mockEditor).commit();
+    }
+
+    @Test
+    public void saveToken_empty_doesNotClearOptOut() {
+        auth.saveToken("");
+        verify(mockEditor).putString("jwt_token", "");
+        verify(mockEditor, never()).putBoolean("os_sso_opted_out", false);
         verify(mockEditor).commit();
     }
 

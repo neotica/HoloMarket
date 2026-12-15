@@ -7,6 +7,7 @@ import com.nostra13.universalimageloader.core.ImageLoader;
 import com.nostra13.universalimageloader.core.ImageLoaderConfiguration;
 
 import id.neotica.holomarket.utils.CrashCatcher;
+import id.neotica.holomarket.utils.NeoticaOsAccountSync;
 
 /**
  * Created by ryomartin on 08/04/26.
@@ -19,6 +20,7 @@ public class NeostoreApp extends Application {
         super.onCreate();
 
         CrashCatcher.init(this);
+        NeoticaOsAccountSync.bootstrapIfNeeded(this);
 
         DisplayImageOptions defaultOptions = new DisplayImageOptions.Builder()
                 .cacheInMemory()
