@@ -1,45 +1,76 @@
-# HoloMarket App Intents
+# HoloMarket External Intent API
 
-HoloMarket exposes a public entry point for other Android apps to open **My Apps** and optionally jump directly to an app's detail page. This is intended for use cases such as an in-app **"Check for update"** button that opens the calling app's own page in HoloMarket.
+HoloMarket exposes a public intent API that lets other Android apps open **My Apps** and optionally jump directly to an app's detail page. A typical use case is an in-app **"Check for update"** button that opens the calling app's own page in HoloMarket.
 
-Introduced in HoloMarket **v1.6.0** (`id.neotica.holomarket`).
+This document is the contract for consuming apps. It describes only the supported public API; do not rely on HoloMarket's internal activity names or extras.
 
-## Entry points
+## Availability
+
+- **Provider app:** HoloMarket (`id.neotica.holomarket`)
+- **Introduced in:** HoloMarket `1.6.0`
+- **Caller requirement:** No permissions are required in the calling app.
+- **Result:** One-way API. HoloMarket does not return a result; use `startActivity()`, not `startActivityForResult()`.
+
+## API surface
 
 | Mechanism | Value |
 |---|---|
 | Deep link | `holomarket://my-apps?package=<packageName>` |
 | Action | `id.neotica.holomarket.action.OPEN_MY_APPS` |
 | Action extra | `package` (`String`, optional) |
+| Deep link query parameter | `package` (optional, URL-encoded) |
 
-### With `package`
+The `package` value should be the calling app's package name, usually obtained from `getPackageName()`.
 
-HoloMarket opens the **My Apps** screen and immediately opens the **App Detail** page for that package on top of it.
+## Parameters
 
-Back stack:
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `package` | `String` | No | Package name of the app to show. When provided, HoloMarket opens My Apps and then that app's detail page on top. When omitted, HoloMarket opens My Apps only. |
+
+For deep links, URL-encode the package value with `Uri.encode(packageName)`. HoloMarket decodes it automatically.
+
+## Behavior contract
+
+| User state | `package` supplied | Result |
+|---|---|---|
+| Logged in | Yes | My Apps → App Detail for that package |
+| Logged in | No | My Apps |
+| Logged out | Yes | Login → My Apps → App Detail after successful login |
+| Logged out | No | Login → My Apps after successful login |
+| Login canceled | Any | Returns to the calling app |
+| HoloMarket not installed | Any | Caller receives `ActivityNotFoundException` |
+| Package not in HoloMarket catalog | Yes | App Detail shows its normal not-found/error state; My Apps remains underneath |
+
+### Back stack
+
+When a package is supplied and the user is logged in:
 
 ```
 Caller app  ->  My Apps  ->  App Detail
 ```
 
-Pressing Back from App Detail returns to My Apps; pressing Back again returns to the caller app.
+Pressing Back from App Detail returns to My Apps; pressing Back again returns to the calling app.
 
-### Without `package`
+If the user must log in first, the login screen is removed after success, leaving the same My Apps → App Detail stack.
 
-HoloMarket opens **My Apps** only.
+### No package
+
+Omitting `package` opens My Apps only. This works with either the deep link (`holomarket://my-apps`) or the action with no extra.
 
 ## Authentication
 
 My Apps requires a logged-in HoloMarket account.
 
-- If the user is logged in, HoloMarket opens the requested screen directly.
-- If the user is logged out, HoloMarket opens the login screen first. After a successful login, it continues to My Apps (and then App Detail when a package was provided).
+- HoloMarket handles authentication itself; the calling app does not pass tokens or credentials.
+- Logged-out users are sent to HoloMarket's login screen first, then continue to the requested destination.
 - If the user cancels login, they return to the calling app.
-- The calling app does not need to pass a token or know anything about HoloMarket's session.
 
 ## Calling from another app
 
-### Deep link
+Choose either the deep link or the action. Both are supported; the deep link is convenient for links and `adb`, while the action is convenient for direct app-to-app integration.
+
+### Java — deep link
 
 ```java
 import android.content.ActivityNotFoundException;
@@ -63,9 +94,12 @@ try {
 }
 ```
 
-### Action
+### Java — action
 
 ```java
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+
 Intent intent = new Intent("id.neotica.holomarket.action.OPEN_MY_APPS");
 intent.putExtra("package", getPackageName());
 
@@ -79,34 +113,80 @@ try {
 }
 ```
 
-### Notes for old Android versions
+### Kotlin — deep link
 
-- `Intent.setPackage(String)` was added in **API 4**. If the calling app must run on API 3 (Android 1.5), omit it; the custom scheme/action resolves implicitly.
-- `Uri.encode(String)` and `FLAG_ACTIVITY_NEW_TASK` are available from **API 1**.
-- If you start the intent from a non-Activity context (for example a `Service`), add:
+```kotlin
+val targetPackage = packageName // inside an Activity; use context.packageName elsewhere
+val uri = Uri.parse("holomarket://my-apps?package=" + Uri.encode(targetPackage))
+val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+    // Optional on API 4+: setPackage("id.neotica.holomarket")
+}
+
+try {
+    startActivity(intent)
+} catch (e: ActivityNotFoundException) {
+    // HoloMarket is not installed; show your own fallback.
+}
+```
+
+### Kotlin — action
+
+```kotlin
+val targetPackage = packageName // inside an Activity; use context.packageName elsewhere
+val intent = Intent("id.neotica.holomarket.action.OPEN_MY_APPS").apply {
+    putExtra("package", targetPackage)
+    // Optional on API 4+: setPackage("id.neotica.holomarket")
+}
+
+try {
+    startActivity(intent)
+} catch (e: ActivityNotFoundException) {
+    // HoloMarket is not installed; show your own fallback.
+}
+```
+
+### Launching from a non-Activity context
+
+If you start the intent from a `Service`, `BroadcastReceiver`, or other non-Activity context, add `FLAG_ACTIVITY_NEW_TASK` (available from API 1):
 
 ```java
 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 ```
 
-## Behavior details
+From an `Activity`, omit that flag so Back returns to the calling app.
 
-- The package name is URL-encoded in the deep link and decoded by HoloMarket.
-- If the package is not present in the HoloMarket catalog, App Detail will show its normal not-found/error state; My Apps remains underneath.
-- A deep link/action without `package` always opens My Apps.
-- HoloMarket's own download notifications use the same My Apps → App Detail stack and also require login.
-- Only My Apps is exported as the public entry point; App Detail is not exported directly.
+### Old Android versions
 
-## Testing with adb
+- `Intent.setPackage(String)` was added in **API 4**. If the calling app must run on API 3 (Android 1.5), omit it; the custom scheme or action resolves implicitly.
+- `Uri.encode(String)` and `FLAG_ACTIVITY_NEW_TASK` are available from **API 1**.
+- HoloMarket supports receiving these intents on Android 1.5 (API 3) and newer.
 
-Deep link:
+## Error handling
+
+- Always wrap `startActivity()` in `try/catch (ActivityNotFoundException)` and provide your own fallback when HoloMarket is not installed.
+- HoloMarket does not validate that the supplied package is your own app; it simply looks up that package in its catalog.
+- There is no callback or return value from the intent. Do not rely on HoloMarket returning data to the caller.
+- If the user cancels login, your app resumes normally; no error is delivered.
+
+## Compatibility and versioning
+
+- The documented deep link and action are the supported public API. Do not launch HoloMarket's internal activities by class name.
+- `holomarket://my-apps` and `id.neotica.holomarket.action.OPEN_MY_APPS` are stable entry points introduced in `1.6.0`.
+- Future changes will be additive; existing parameters and behavior are intended to remain compatible.
+- The `package` parameter is optional; sending it with no value is treated as no package.
+
+## Integration testing
+
+Use these commands to verify the integration against an installed HoloMarket:
+
+Deep link with a package:
 
 ```sh
 adb shell am start -a android.intent.action.VIEW \
   -d "holomarket://my-apps?package=com.example.app"
 ```
 
-Action:
+Action with a package:
 
 ```sh
 adb shell am start -a id.neotica.holomarket.action.OPEN_MY_APPS \
@@ -119,3 +199,10 @@ My Apps only:
 adb shell am start -a android.intent.action.VIEW \
   -d "holomarket://my-apps"
 ```
+
+Test at least these cases:
+
+- Logged in, with package → App Detail opens; Back → My Apps; Back → caller.
+- Logged out, with package → Login → App Detail; Back → My Apps; Back → caller.
+- Logged in/out without package → My Apps (after login if needed).
+- HoloMarket not installed → your `ActivityNotFoundException` fallback runs.
