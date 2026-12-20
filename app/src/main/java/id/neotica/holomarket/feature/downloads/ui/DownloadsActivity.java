@@ -23,12 +23,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import id.neotica.holomarket.R;
+import id.neotica.holomarket.feature.auth.login.ui.LoginActivity;
 import id.neotica.holomarket.feature.detail.ui.AppDetailActivity;
 import id.neotica.holomarket.feature.downloads.contract.DownloadsView;
 import id.neotica.holomarket.feature.downloads.domain.DownloadInfo;
 import id.neotica.holomarket.feature.downloads.domain.InstalledApp;
 import id.neotica.holomarket.feature.downloads.presenter.DownloadsPresenter;
 import id.neotica.holomarket.feature.downloads.service.DownloadService;
+import id.neotica.holomarket.utils.AuthManager;
 import id.neotica.holomarket.utils.CrashCatcher;
 import id.neotica.holomarket.utils.ImageUrlHelper;
 import id.neotica.holomarket.utils.TopBarHelper;
@@ -36,11 +38,13 @@ import id.neotica.holomarket.utils.TopBarHelper;
 public class DownloadsActivity extends Activity implements DownloadsView {
 
     private static final String INTENT_PACKAGE_NAME = "PACKAGE_NAME";
+    private static final String EXTRA_PACKAGE = "package";
 
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_TASK = 1;
     private static final int TYPE_INSTALLED = 2;
 
+    private AuthManager authManager;
     private ListView listView;
     private TextView tvEmpty;
     private DownloadAdapter adapter;
@@ -66,6 +70,13 @@ public class DownloadsActivity extends Activity implements DownloadsView {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (authManager == null) {
+            authManager = new AuthManager(this);
+        }
+        if (!authManager.isLoggedIn()) {
+            redirectToLogin(intent);
+            return;
+        }
         openRequestedDetail(intent);
     }
 
@@ -73,7 +84,35 @@ public class DownloadsActivity extends Activity implements DownloadsView {
         if (intent == null) {
             return;
         }
-        openDetail(intent.getStringExtra(DownloadService.EXTRA_OPEN_PACKAGE));
+        openDetail(resolveOpenPackage(intent));
+    }
+
+    private String resolveOpenPackage(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+        String packageName = intent.getStringExtra(DownloadService.EXTRA_OPEN_PACKAGE);
+        if (TextUtils.isEmpty(packageName)) {
+            packageName = intent.getStringExtra(EXTRA_PACKAGE);
+        }
+        if (TextUtils.isEmpty(packageName) && intent.getData() != null) {
+            packageName = intent.getData().getQueryParameter(EXTRA_PACKAGE);
+        }
+        if (packageName != null) {
+            packageName = packageName.trim();
+        }
+        return packageName;
+    }
+
+    private void redirectToLogin(Intent intent) {
+        Intent login = new Intent(this, LoginActivity.class);
+        login.putExtra(LoginActivity.EXTRA_NEXT_MY_APPS, true);
+        String openPackage = resolveOpenPackage(intent);
+        if (!TextUtils.isEmpty(openPackage)) {
+            login.putExtra(LoginActivity.EXTRA_NEXT_OPEN_PACKAGE, openPackage);
+        }
+        startActivity(login);
+        finish();
     }
 
     private void openDetail(String packageName) {
@@ -89,6 +128,11 @@ public class DownloadsActivity extends Activity implements DownloadsView {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         CrashCatcher.init(this.getApplicationContext());
+        authManager = new AuthManager(this);
+        if (!authManager.isLoggedIn()) {
+            redirectToLogin(getIntent());
+            return;
+        }
         setContentView(R.layout.activity_downloads);
         CrashCatcher.showCrashLogIfAny(this);
 
@@ -124,6 +168,16 @@ public class DownloadsActivity extends Activity implements DownloadsView {
     @Override
     protected void onResume() {
         super.onResume();
+        if (isFinishing()) {
+            return;
+        }
+        if (authManager == null) {
+            authManager = new AuthManager(this);
+        }
+        if (!authManager.isLoggedIn()) {
+            redirectToLogin(getIntent());
+            return;
+        }
         registerReceiver(progressReceiver, new IntentFilter(DownloadService.ACTION_PROGRESS));
         presenter.refresh();
         presenter.loadInstalledAppsIfStale();

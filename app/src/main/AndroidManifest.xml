@@ -30,7 +30,19 @@
         <activity android:name=".feature.settings.ui.SettingsActivity" />
         <activity android:name=".feature.category.ui.CategoriesActivity" />
         <activity android:name=".feature.detail.ui.AppDetailActivity" />
-        <activity android:name=".feature.downloads.ui.DownloadsActivity" />
+        <activity android:name=".feature.downloads.ui.DownloadsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="holomarket" android:host="my-apps" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="id.neotica.holomarket.action.OPEN_MY_APPS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".feature.downloads.service.DownloadService"
             android:exported="false" />
