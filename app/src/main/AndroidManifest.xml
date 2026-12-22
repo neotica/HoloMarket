@@ -46,6 +46,11 @@
         <service
             android:name=".feature.downloads.service.DownloadService"
             android:exported="false" />
+        <provider
+            android:name=".utils.ApkFileProvider"
+            android:authorities="id.neotica.holomarket.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name="id.neotica.holomarket.feature.applist.ui.AppListActivity"
             android:windowSoftInputMode="stateHidden" />

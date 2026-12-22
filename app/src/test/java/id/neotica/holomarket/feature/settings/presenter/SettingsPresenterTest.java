@@ -40,6 +40,7 @@ public class SettingsPresenterTest {
         int downloadCalls;
         String lastDownloadFile;
         String lastDownloadUrl;
+        int lastDownloadVersionCode;
         int clearCalls;
         int cacheSizeCalls;
         String cacheSizeText = "12 MB";
@@ -55,10 +56,12 @@ public class SettingsPresenterTest {
         }
 
         @Override
-        void startDownload(String pkg, String fileName, String appTitle, String icon, String downloadUrl) {
+        void startDownload(String pkg, String fileName, String appTitle, String icon,
+                           String downloadUrl, int versionCode) {
             downloadCalls++;
             lastDownloadFile = fileName;
             lastDownloadUrl = downloadUrl;
+            lastDownloadVersionCode = versionCode;
         }
 
         @Override
@@ -171,7 +174,7 @@ public class SettingsPresenterTest {
         presenter.clearCache();
 
         assertTrue(presenter.clearCalls == 1);
-        verify(mockView).showMessage("Cache cleared");
+        verify(mockView).showMessage("Cache and downloads cleared");
     }
 
     @Test
@@ -208,6 +211,7 @@ public class SettingsPresenterTest {
         assertTrue(presenter.downloadCalls == 1);
         org.junit.Assert.assertEquals("holomarket_v9.9.9.apk", presenter.lastDownloadFile);
         org.junit.Assert.assertEquals(BuildConfig.FILE_BASE_URL + "/x/holomarket.apk", presenter.lastDownloadUrl);
+        org.junit.Assert.assertEquals(BuildConfig.VERSION_CODE + 1, presenter.lastDownloadVersionCode);
     }
 
     @Test

@@ -9,8 +9,8 @@ import com.nostra13.universalimageloader.core.ImageLoader;
 import java.io.File;
 
 /**
- * Clears the app cache, including the UIL image/icon memory and disk caches.
- * Never touches SharedPreferences, downloaded APKs, or crash logs.
+ * Clears the app cache, including the UIL image/icon memory and disk caches,
+ * plus downloaded APK installers and their pending-install metadata.
  *
  * <p>Uses the manual {@code Android/data/<pkg>/cache} path instead of
  * {@code Context.getExternalCacheDir()} (API 8) so the class verifies on Android 1.6.
@@ -28,10 +28,12 @@ public final class CacheCleaner {
 
         deleteChildren(context.getCacheDir());
         deleteChildren(externalCacheDir(context));
+        ApkCleanup.clearDownloads(context);
     }
 
     public static long size(Context context) {
-        return sizeOf(context.getCacheDir()) + sizeOf(externalCacheDir(context));
+        return sizeOf(context.getCacheDir()) + sizeOf(externalCacheDir(context))
+                + ApkCleanup.downloadSize(context);
     }
 
     public static String formatSize(Context context, long bytes) {

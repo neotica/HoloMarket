@@ -31,20 +31,20 @@ jobs:
           mkdir -p "$HOME/.android"
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "$HOME/.android/debug.keystore"
 
-      - name: Cache Android SDK (API 21)
+      - name: Cache Android SDK (API 25)
         id: cache-android-sdk
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/android-sdk
-          key: ${{ runner.os }}-android-sdk-21-25.0.0-v1
+          key: ${{ runner.os }}-android-sdk-25-25.0.0-v1
 
-      - name: Install SDK platform 21 & build-tools 25.0.0
+      - name: Install SDK platform 25 & build-tools 25.0.0
         if: steps.cache-android-sdk.outputs.cache-hit != 'true'
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="${{ runner.temp }}/android-sdk" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="${{ runner.temp }}/android-sdk" "platforms;android-21" "build-tools;25.0.0"
+          "$SDKMANAGER" --sdk_root="${{ runner.temp }}/android-sdk" "platforms;android-25" "build-tools;25.0.0"
 
       - name: Set up JDK 8 (for Gradle build)
         uses: actions/setup-java@v6

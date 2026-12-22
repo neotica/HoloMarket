@@ -38,6 +38,7 @@ public class SettingsPresenter {
     private SettingsView view;
     private String latestFileName;
     private String latestDownloadUrl;
+    private int latestVersionCode;
 
     public SettingsPresenter(Context context) {
         this.context = context;
@@ -68,7 +69,7 @@ public class SettingsPresenter {
             @Override
             public void onCacheCleared() {
                 if (view != null) {
-                    view.showMessage("Cache cleared");
+                    view.showMessage("Cache and downloads cleared");
                 }
                 refreshCacheSize();
             }
@@ -114,6 +115,7 @@ public class SettingsPresenter {
                     if (latest != null && latest.versionCode > BuildConfig.VERSION_CODE) {
                         latestFileName = "holomarket_v" + latest.versionName + ".apk";
                         latestDownloadUrl = BuildConfig.FILE_BASE_URL + latest.fileUrl;
+                        latestVersionCode = latest.versionCode;
                         if (view != null) {
                             view.showUpdateAvailable(latest.versionName);
                         }
@@ -144,7 +146,8 @@ public class SettingsPresenter {
             }
             return;
         }
-        startDownload(SELF_PACKAGE, latestFileName, "HoloMarket", "", latestDownloadUrl);
+        startDownload(SELF_PACKAGE, latestFileName, "HoloMarket", "", latestDownloadUrl,
+                latestVersionCode);
     }
 
     // --- I/O seams: overridden in tests to run synchronously ---
@@ -154,8 +157,9 @@ public class SettingsPresenter {
                 null, "Checking for updates...", callback).execute();
     }
 
-    void startDownload(String pkg, String fileName, String appTitle, String icon, String downloadUrl) {
-        DownloadStarter.start(context, pkg, fileName, appTitle, icon, downloadUrl);
+    void startDownload(String pkg, String fileName, String appTitle, String icon,
+                       String downloadUrl, int versionCode) {
+        DownloadStarter.start(context, pkg, fileName, appTitle, icon, downloadUrl, versionCode);
     }
 
     void clearCachesAsync(CacheClearCallback callback) {

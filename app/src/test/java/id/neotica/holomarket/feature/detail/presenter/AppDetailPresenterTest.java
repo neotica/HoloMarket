@@ -55,6 +55,7 @@ public class AppDetailPresenterTest {
         String lastDownloadFile;
         String lastDownloadTitle;
         String lastDownloadUrl;
+        int lastDownloadVersionCode;
         DownloadInfo task;
         int cancelCalls;
         String lastCancelledPackage;
@@ -77,11 +78,13 @@ public class AppDetailPresenterTest {
         }
 
         @Override
-        void startDownload(String pkg, String fileName, String appTitle, String icon, String downloadUrl) {
+        void startDownload(String pkg, String fileName, String appTitle, String icon,
+                           String downloadUrl, int versionCode) {
             downloadCalls++;
             lastDownloadFile = fileName;
             lastDownloadTitle = appTitle;
             lastDownloadUrl = downloadUrl;
+            lastDownloadVersionCode = versionCode;
         }
 
         @Override
@@ -215,6 +218,7 @@ public class AppDetailPresenterTest {
         assertEquals("a.apk", presenter.lastDownloadFile);
         assertEquals("My App", presenter.lastDownloadTitle);
         assertEquals(BuildConfig.FILE_BASE_URL + "/apps/a.apk", presenter.lastDownloadUrl);
+        assertEquals(5, presenter.lastDownloadVersionCode);
     }
 
     @Test

@@ -134,7 +134,7 @@ public class AppDetailPresenter {
 
         String appTitle = (detail != null && detail.title != null) ? detail.title : "App";
         String icon = (detail != null && detail.iconUrl != null) ? detail.iconUrl : "";
-        startDownload(packageName, fileName, appTitle, icon, downloadUrl);
+        startDownload(packageName, fileName, appTitle, icon, downloadUrl, version.versionCode);
 
         if (view != null) {
             view.showDownloadProgress(0, null, true);
@@ -223,8 +223,9 @@ public class AppDetailPresenter {
         }
     }
 
-    void startDownload(String pkg, String fileName, String appTitle, String icon, String downloadUrl) {
-        DownloadStarter.start(context, pkg, fileName, appTitle, icon, downloadUrl);
+    void startDownload(String pkg, String fileName, String appTitle, String icon,
+                       String downloadUrl, int versionCode) {
+        DownloadStarter.start(context, pkg, fileName, appTitle, icon, downloadUrl, versionCode);
     }
 
     DownloadInfo readDownloadTask(String pkg) {

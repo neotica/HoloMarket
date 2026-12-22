@@ -10,7 +10,7 @@
     <string name="settings_clear_cache">Clear cache</string>
     <string name="settings_clear_cache_size">Clear cache (%1$s)</string>
     <string name="settings_clear_cache_title">Clear cache</string>
-    <string name="settings_clear_cache_message">Remove cached images and temporary files?</string>
+    <string name="settings_clear_cache_message">Remove cached images, temporary files, and downloaded installers?</string>
     <string name="settings_clear_cache_confirm">Clear</string>
     <string name="settings_logout">Logout</string>
     <string name="settings_logged_out">Logged out</string>

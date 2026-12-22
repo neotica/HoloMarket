@@ -14,6 +14,11 @@ public final class DownloadStarter {
 
     public static void start(Context context, String packageName, String fileName, String appTitle,
                              String icon, String url) {
+        start(context, packageName, fileName, appTitle, icon, url, 0);
+    }
+
+    public static void start(Context context, String packageName, String fileName, String appTitle,
+                             String icon, String url, int versionCode) {
         Intent intent = new Intent(context, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_PACKAGE, packageName);
@@ -21,6 +26,7 @@ public final class DownloadStarter {
         intent.putExtra(DownloadService.EXTRA_FILE_NAME, fileName);
         intent.putExtra(DownloadService.EXTRA_APP_NAME, appTitle);
         intent.putExtra(DownloadService.EXTRA_ICON, icon);
+        intent.putExtra(DownloadService.EXTRA_VERSION_CODE, versionCode);
         context.startService(intent);
     }
 

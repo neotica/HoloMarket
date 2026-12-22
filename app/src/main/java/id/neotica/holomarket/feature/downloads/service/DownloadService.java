@@ -4,10 +4,9 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Environment;
 import android.os.IBinder;
 import android.widget.RemoteViews;
 
@@ -26,7 +25,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import id.neotica.holomarket.R;
 import id.neotica.holomarket.feature.downloads.ui.DownloadsActivity;
+import id.neotica.holomarket.utils.ApkCleanup;
+import id.neotica.holomarket.utils.ApkIntentCompat;
+import id.neotica.holomarket.utils.ApkStorage;
 import id.neotica.holomarket.utils.AppPrefs;
+import id.neotica.holomarket.utils.PendingApkStore;
 
 /**
  * Foreground download service: concurrent per-app APK downloads with progress
@@ -50,15 +53,16 @@ public class DownloadService extends Service {
     public static final String EXTRA_DONE = "done";
     public static final String EXTRA_ERROR = "error";
     public static final String EXTRA_CANCELLED = "cancelled";
+    public static final String EXTRA_VERSION_CODE = "version_code";
 
     public static final String PREFS_NAME = "DownloadState";
     public static final String KEY_TASKS = "tasks_json";
-    private static final String APK_DIR = "NeoStore";
 
     private static class TaskInfo {
         String packageName = "";
         String appName = "";
         String icon = "";
+        int versionCode = 0;
         volatile boolean cancel = false;
         int percent = 0;
         long speed = 0;
@@ -105,6 +109,33 @@ public class DownloadService extends Service {
         } catch (NoSuchMethodException e) {
             mSetForeground = null;
         }
+
+        ApkCleanup.cleanup(this);
+    }
+
+    public static boolean isFileActive(String path) {
+        if (path == null) {
+            return false;
+        }
+        for (TaskInfo task : TASKS.values()) {
+            if (task != null && path.equals(task.filePath)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void cancelCompleteNotification(Context context, String packageName) {
+        if (context == null || packageName == null) {
+            return;
+        }
+        try {
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(completeNotifId(packageName));
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -149,6 +180,7 @@ public class DownloadService extends Service {
             final String fileName = intent.getStringExtra(EXTRA_FILE_NAME);
             final String appName = intent.getStringExtra(EXTRA_APP_NAME);
             final String icon = intent.getStringExtra(EXTRA_ICON);
+            final int versionCode = intent.getIntExtra(EXTRA_VERSION_CODE, 0);
 
             if (pkg == null || pkg.length() == 0 || url == null || url.length() == 0) {
                 return START_NOT_STICKY;
@@ -161,6 +193,7 @@ public class DownloadService extends Service {
             t.packageName = pkg;
             t.appName = appName == null ? "" : appName;
             t.icon = icon == null ? "" : icon;
+            t.versionCode = versionCode;
             t.fileName = fileName == null ? (pkg.replace('.', '_') + ".apk") : fileName;
 
             TASKS.put(pkg, t);
@@ -196,6 +229,7 @@ public class DownloadService extends Service {
                 o.put("status_text", t.statusText);
                 o.put("file_name", t.fileName);
                 o.put("file_path", t.filePath);
+                o.put("version_code", t.versionCode);
                 arr.put(o);
             }
         } catch (Exception ex) {
@@ -223,10 +257,8 @@ public class DownloadService extends Service {
     }
 
     private File outFile(String fileName) {
-        File dir;
-        if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-            dir = new File(Environment.getExternalStorageDirectory(), APK_DIR);
-        } else {
+        File dir = ApkStorage.getDownloadDir(this);
+        if (dir == null) {
             dir = getCacheDir();
         }
         if (!dir.exists()) {
@@ -240,7 +272,11 @@ public class DownloadService extends Service {
     }
 
     private int completeNotifId(TaskInfo t) {
-        return 2000 + (t.packageName.hashCode() & 0x7fffffff) % 100000;
+        return completeNotifId(t.packageName);
+    }
+
+    private static int completeNotifId(String packageName) {
+        return 2000 + (packageName.hashCode() & 0x7fffffff) % 100000;
     }
 
     /**
@@ -255,9 +291,7 @@ public class DownloadService extends Service {
     }
 
     private PendingIntent completePendingIntent(TaskInfo t) {
-        Intent open = new Intent(Intent.ACTION_VIEW);
-        open.setDataAndType(Uri.fromFile(new File(t.filePath)), "application/vnd.android.package-archive");
-        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open = ApkIntentCompat.installerIntent(this, t.filePath);
         return PendingIntent.getActivity(this, completeNotifId(t), open, PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
@@ -381,9 +415,7 @@ public class DownloadService extends Service {
 
     private void launchPackageInstaller(String filePath) {
         try {
-            Intent open = new Intent(Intent.ACTION_VIEW);
-            open.setDataAndType(Uri.fromFile(new File(filePath)), "application/vnd.android.package-archive");
-            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent open = ApkIntentCompat.installerIntent(this, filePath);
             startActivity(open);
         } catch (Exception e) {
         }
@@ -394,6 +426,7 @@ public class DownloadService extends Service {
         InputStream in = null;
         FileOutputStream out = null;
         File f = outFile(t.fileName);
+        t.filePath = f.getAbsolutePath();
 
         long lastNotifyTime = 0L;
         int lastNotifyPercent = -1;
@@ -464,8 +497,6 @@ public class DownloadService extends Service {
                 }
             }
 
-            t.filePath = f.getAbsolutePath();
-
             if (AppPrefs.isRootAutoInstallEnabled(this)) {
                 t.installing = true;
                 t.statusText = getString(R.string.downloads_installing);
@@ -476,13 +507,16 @@ public class DownloadService extends Service {
                 boolean installed = installSilently(t.filePath);
                 finishTask(t);
                 if (installed) {
+                    ApkStorage.deleteQuietly(new File(t.filePath));
                     notifyInstalled(t);
                 } else {
+                    PendingApkStore.add(this, t.packageName, t.versionCode, t.filePath);
                     notifyComplete(t);
                     launchPackageInstaller(t.filePath);
                 }
                 sendStateBroadcast(t, true, false, false);
             } else {
+                PendingApkStore.add(this, t.packageName, t.versionCode, t.filePath);
                 finishTask(t);
                 notifyComplete(t);
                 launchPackageInstaller(t.filePath);
