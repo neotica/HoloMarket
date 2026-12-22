@@ -21,6 +21,7 @@ import id.neotica.holomarket.feature.downloads.domain.DownloadInfo;
 import id.neotica.holomarket.feature.downloads.service.DownloadService;
 import id.neotica.holomarket.feature.detail.contract.AppDetailView;
 import id.neotica.holomarket.feature.detail.domain.InstallState;
+import id.neotica.holomarket.utils.ApkStorage;
 
 /**
  * MVP presenter owning the app-detail fetch/parse, install state, and download logic.
@@ -101,7 +102,7 @@ public class AppDetailPresenter {
             return;
         }
 
-        VersionModel latest = latestVersion();
+        VersionModel latest = latestCompatibleVersion();
         if (latest != null && latest.fileUrl != null && latest.fileUrl.length() > 0) {
             downloadVersion(latest);
         } else {
@@ -185,12 +186,12 @@ public class AppDetailPresenter {
         requestUninstall(packageName);
     }
 
-    private VersionModel latestVersion() {
-        return detail != null ? detail.latestVersion() : null;
+    private VersionModel latestCompatibleVersion() {
+        return detail != null ? detail.latestCompatibleVersion(ApkStorage.sdkLevel()) : null;
     }
 
     private InstallState computeInstallState(AppDetailModel detail) {
-        int latestVersionCode = detail.latestVersionCode();
+        int latestVersionCode = detail.latestCompatibleVersionCode(ApkStorage.sdkLevel());
         int installedVersion = getInstalledVersionCode(detail.packageName);
         if (installedVersion < 0) {
             return InstallState.DOWNLOAD;

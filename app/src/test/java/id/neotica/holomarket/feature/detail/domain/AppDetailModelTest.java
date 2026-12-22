@@ -30,7 +30,7 @@ public class AppDetailModelTest {
         assertEquals("game", m.categories.get(0));
         assertEquals(2, m.screenshots.size());
         assertEquals(2, m.versions.size());
-        assertEquals(9, m.latestVersionCode());
+        assertEquals(9, m.latestCompatibleVersionCode(-1));
         assertEquals(4.5, m.averageRating, 0.001);
         assertEquals(10, m.totalReviews);
         assertTrue(m.verified);
@@ -52,17 +52,18 @@ public class AppDetailModelTest {
 
         AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject(json));
 
-        assertEquals(9, m.latestVersionCode());
-        assertEquals(10, m.latestMinSdk());
+        assertEquals(9, m.latestCompatibleVersionCode(11));
+        assertEquals(7, m.latestCompatibleVersionCode(8));
+        assertEquals(5, m.latestCompatibleVersionCode(7));
+        assertEquals(9, m.latestCompatibleVersionCode(3));
     }
 
     @Test
     public void latestMinSdk_noVersions_returnsMinusOne() throws Exception {
         AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject("{}"));
 
-        assertNull(m.latestVersion());
-        assertEquals(-1, m.latestVersionCode());
-        assertEquals(-1, m.latestMinSdk());
+        assertNull(m.latestCompatibleVersion(-1));
+        assertEquals(-1, m.latestCompatibleVersionCode(-1));
     }
 
     @Test
@@ -94,13 +95,13 @@ public class AppDetailModelTest {
         assertTrue(m.versions.isEmpty());
         assertEquals(0.0, m.averageRating, 0.001);
         assertEquals(0, m.totalReviews);
-        assertEquals(-1, m.latestVersionCode());
+        assertEquals(-1, m.latestCompatibleVersionCode(-1));
     }
 
     @Test
     public void latestVersionCode_noVersions_isMinusOne() throws Exception {
         AppDetailModel m = AppDetailModel.fromJson("pkg", new JSONObject("{\"versions\":[]}"));
 
-        assertEquals(-1, m.latestVersionCode());
+        assertEquals(-1, m.latestCompatibleVersionCode(-1));
     }
 }
