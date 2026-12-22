@@ -135,7 +135,7 @@ public class AppDetailPresenterTest {
         assertEquals(1, model.categories.size());
         assertEquals(1, model.screenshots.size());
         assertEquals(1, model.versions.size());
-        assertEquals(5, model.latestVersionCode());
+        assertEquals(5, model.latestCompatibleVersionCode(-1));
         assertEquals(4.5, model.averageRating, 0.001);
         assertEquals(10, model.totalReviews);
 
