@@ -3,7 +3,6 @@ package id.neotica.holomarket.feature.auth.login.ui;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -18,16 +17,11 @@ import id.neotica.holomarket.feature.auth.forgotpassword.ui.ForgotPasswordActivi
 import id.neotica.holomarket.feature.auth.login.contract.LoginView;
 import id.neotica.holomarket.feature.auth.login.presenter.LoginPresenter;
 import id.neotica.holomarket.feature.auth.register.ui.RegisterActivity;
-import id.neotica.holomarket.feature.downloads.service.DownloadService;
-import id.neotica.holomarket.feature.downloads.ui.DownloadsActivity;
 import id.neotica.holomarket.feature.home.ui.MainActivity;
 import id.neotica.holomarket.utils.CrashCatcher;
 import id.neotica.holomarket.utils.TopBarHelper;
 
 public class LoginActivity extends Activity implements LoginView {
-
-    public static final String EXTRA_NEXT_MY_APPS = "next_my_apps";
-    public static final String EXTRA_NEXT_OPEN_PACKAGE = "next_open_package";
 
     private EditText etUsername, etPassword;
     private LoginPresenter presenter;
@@ -100,16 +94,6 @@ public class LoginActivity extends Activity implements LoginView {
 
     @Override
     public void navigateToMain() {
-        if (getIntent().getBooleanExtra(EXTRA_NEXT_MY_APPS, false)) {
-            Intent intent = new Intent(LoginActivity.this, DownloadsActivity.class);
-            String openPackage = getIntent().getStringExtra(EXTRA_NEXT_OPEN_PACKAGE);
-            if (!TextUtils.isEmpty(openPackage)) {
-                intent.putExtra(DownloadService.EXTRA_OPEN_PACKAGE, openPackage);
-            }
-            startActivity(intent);
-            finish();
-            return;
-        }
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);

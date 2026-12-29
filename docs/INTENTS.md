@@ -32,19 +32,16 @@ For deep links, URL-encode the package value with `Uri.encode(packageName)`. Hol
 
 ## Behavior contract
 
-| User state | `package` supplied | Result |
-|---|---|---|
-| Logged in | Yes | My Apps → App Detail for that package |
-| Logged in | No | My Apps |
-| Logged out | Yes | Login → My Apps → App Detail after successful login |
-| Logged out | No | Login → My Apps after successful login |
-| Login canceled | Any | Returns to the calling app |
-| HoloMarket not installed | Any | Caller receives `ActivityNotFoundException` |
-| Package not in HoloMarket catalog | Yes | App Detail shows its normal not-found/error state; My Apps remains underneath |
+| `package` supplied | Result |
+|---|---|
+| Yes | My Apps → App Detail for that package |
+| No | My Apps |
+| HoloMarket not installed | Caller receives `ActivityNotFoundException` |
+| Package not in HoloMarket catalog | App Detail shows its normal not-found/error state; My Apps remains underneath |
 
 ### Back stack
 
-When a package is supplied and the user is logged in:
+When a package is supplied:
 
 ```
 Caller app  ->  My Apps  ->  App Detail
@@ -52,19 +49,13 @@ Caller app  ->  My Apps  ->  App Detail
 
 Pressing Back from App Detail returns to My Apps; pressing Back again returns to the calling app.
 
-If the user must log in first, the login screen is removed after success, leaving the same My Apps → App Detail stack.
-
 ### No package
 
 Omitting `package` opens My Apps only. This works with either the deep link (`holomarket://my-apps`) or the action with no extra.
 
 ## Authentication
 
-My Apps requires a logged-in HoloMarket account.
-
-- HoloMarket handles authentication itself; the calling app does not pass tokens or credentials.
-- Logged-out users are sent to HoloMarket's login screen first, then continue to the requested destination.
-- If the user cancels login, they return to the calling app.
+My Apps and App Detail do **not** require a HoloMarket login. Calling apps never pass tokens or credentials. Logging in is only needed for account-specific features such as ratings and settings.
 
 ## Calling from another app
 
@@ -166,7 +157,6 @@ From an `Activity`, omit that flag so Back returns to the calling app.
 - Always wrap `startActivity()` in `try/catch (ActivityNotFoundException)` and provide your own fallback when HoloMarket is not installed.
 - HoloMarket does not validate that the supplied package is your own app; it simply looks up that package in its catalog.
 - There is no callback or return value from the intent. Do not rely on HoloMarket returning data to the caller.
-- If the user cancels login, your app resumes normally; no error is delivered.
 
 ## Compatibility and versioning
 
@@ -202,7 +192,7 @@ adb shell am start -a android.intent.action.VIEW \
 
 Test at least these cases:
 
-- Logged in, with package → App Detail opens; Back → My Apps; Back → caller.
-- Logged out, with package → Login → App Detail; Back → My Apps; Back → caller.
-- Logged in/out without package → My Apps (after login if needed).
+- With package → App Detail opens; Back → My Apps; Back → caller.
+- Without package → My Apps.
+- Works whether or not the user is logged in to HoloMarket.
 - HoloMarket not installed → your `ActivityNotFoundException` fallback runs.
