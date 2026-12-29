@@ -29,6 +29,7 @@ import id.neotica.holomarket.utils.ApkCleanup;
 import id.neotica.holomarket.utils.ApkIntentCompat;
 import id.neotica.holomarket.utils.ApkStorage;
 import id.neotica.holomarket.utils.AppPrefs;
+import id.neotica.holomarket.utils.NeoticaOsInstaller;
 import id.neotica.holomarket.utils.PendingApkStore;
 
 /**
@@ -497,7 +498,11 @@ public class DownloadService extends Service {
                 }
             }
 
-            if (AppPrefs.isRootAutoInstallEnabled(this)) {
+            PendingApkStore.add(this, t.packageName, t.versionCode, t.filePath);
+            if (NeoticaOsInstaller.tryInstall(this, t.packageName, t.filePath)) {
+                finishTask(t);
+                sendStateBroadcast(t, true, false, false);
+            } else if (AppPrefs.isRootAutoInstallEnabled(this)) {
                 t.installing = true;
                 t.statusText = getString(R.string.downloads_installing);
                 persistTasks();
@@ -508,15 +513,14 @@ public class DownloadService extends Service {
                 finishTask(t);
                 if (installed) {
                     ApkStorage.deleteQuietly(new File(t.filePath));
+                    PendingApkStore.removeByFilePath(this, t.filePath);
                     notifyInstalled(t);
                 } else {
-                    PendingApkStore.add(this, t.packageName, t.versionCode, t.filePath);
                     notifyComplete(t);
                     launchPackageInstaller(t.filePath);
                 }
                 sendStateBroadcast(t, true, false, false);
             } else {
-                PendingApkStore.add(this, t.packageName, t.versionCode, t.filePath);
                 finishTask(t);
                 notifyComplete(t);
                 launchPackageInstaller(t.filePath);

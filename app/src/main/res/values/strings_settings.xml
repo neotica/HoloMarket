@@ -14,6 +14,10 @@
     <string name="settings_clear_cache_confirm">Clear</string>
     <string name="settings_logout">Logout</string>
     <string name="settings_logged_out">Logged out</string>
+    <string name="settings_links">Links</string>
+    <string name="settings_website">Website</string>
+    <string name="settings_discord">Discord</string>
+    <string name="settings_no_browser">No browser available</string>
     <string name="settings_changelog">Changelog</string>
     <string name="settings_changelog_text">- Optimized for Android 1.5+\n- New category browsing with galleries\n- Performance improvements</string>
     <string name="settings_credits">Credits</string>

@@ -38,17 +38,23 @@ Built to solve the TLS/SSL certificate deprecation wall that breaks standard web
 - **Trackball / D-pad navigation** — focusable rows with an orange selection highlight
 - **CrashCatcher** — saves the last crash stacktrace and shows it on next launch (current build only)
 
+## Links
+
+- [Website](https://neotica.id/holomarket)
+- [Discord](https://discord.gg/42k7e4HPj)
+- [NeoticaOS silent installer guide](docs/NEOTICAOS_INSTALLER.md)
+
 ## External Intent API
 
 Other apps can open HoloMarket's **My Apps** or a specific app's detail page via deep link or intent action. See [docs/INTENTS.md](docs/INTENTS.md) for the external API reference and examples.
 
 ## Downloads
-You can just go to the [releases](https://github.com/laetuz/HoloMarket/releases) section or [Download here](https://github.com/laetuz/HoloMarket/releases/download/v1.4.5/HoloMarket.apk)
+Download the latest APK from [GitHub Releases](https://github.com/neotica/HoloMarket/releases/latest).
 
 ## Prerequisites
 
 - Android Studio 2.3.2
-- Android SDK 3 (minimum) / SDK 21 (target)
+- Android SDK 3 (minimum) / SDK 24 (target)
 - JDK 8
 
 ## local.properties

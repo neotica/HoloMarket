@@ -97,6 +97,32 @@ public final class PendingApkStore {
         save(context, entries);
     }
 
+    public static void removeByFilePath(Context context, String filePath) {
+        if (context == null || filePath == null) {
+            return;
+        }
+        List<Entry> entries = getAll(context);
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            if (filePath.equals(entries.get(i).filePath)) {
+                entries.remove(i);
+            }
+        }
+        save(context, entries);
+    }
+
+    public static Entry findByPackage(Context context, String packageName) {
+        if (context == null || packageName == null) {
+            return null;
+        }
+        List<Entry> entries = getAll(context);
+        for (int i = 0; i < entries.size(); i++) {
+            if (packageName.equals(entries.get(i).packageName)) {
+                return entries.get(i);
+            }
+        }
+        return null;
+    }
+
     public static void clear(Context context) {
         if (context == null) {
             return;

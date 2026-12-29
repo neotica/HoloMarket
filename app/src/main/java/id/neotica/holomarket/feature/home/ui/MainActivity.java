@@ -33,6 +33,7 @@ import id.neotica.holomarket.ui.components.InfiniteAppsAdapter;
 import id.neotica.holomarket.ui.components.SectionListBuilder;
 import id.neotica.holomarket.feature.category.ui.CategoriesActivity;
 import id.neotica.holomarket.feature.settings.ui.SettingsActivity;
+import id.neotica.holomarket.utils.Constants;
 import id.neotica.holomarket.utils.CrashCatcher;
 import id.neotica.holomarket.utils.TopBarHelper;
 
@@ -178,7 +179,7 @@ public class MainActivity extends Activity implements HomeView {
         msg.setSpan(new ClickableSpan() {
             @Override
             public void onClick(View widget) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://neotica.id/holomarket")));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Constants.WEBSITE_URL)));
             }
         }, websiteStart, websiteStart + "website".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         dialog.setMessage(msg);

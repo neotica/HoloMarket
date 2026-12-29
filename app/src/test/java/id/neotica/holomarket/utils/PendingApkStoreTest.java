@@ -96,6 +96,25 @@ public class PendingApkStoreTest {
     }
 
     @Test
+    public void removeByFilePath_deletesMatchingEntry() {
+        PendingApkStore.add(mockContext, "com.example.app", 7, "/tmp/NeoStore/app.apk");
+
+        PendingApkStore.removeByFilePath(mockContext, "/tmp/NeoStore/app.apk");
+
+        assertTrue(PendingApkStore.getAll(mockContext).isEmpty());
+    }
+
+    @Test
+    public void findByPackage_returnsMatchingEntry() {
+        PendingApkStore.add(mockContext, "com.example.app", 7, "/tmp/NeoStore/app.apk");
+
+        PendingApkStore.Entry entry = PendingApkStore.findByPackage(mockContext, "com.example.app");
+
+        assertEquals("app.apk", entry.fileName);
+        assertEquals(7, entry.versionCode);
+    }
+
+    @Test
     public void clear_removesAllEntries() {
         PendingApkStore.add(mockContext, "com.example.app", 7, "/tmp/NeoStore/app.apk");
 

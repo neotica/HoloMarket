@@ -2,8 +2,10 @@ package id.neotica.holomarket.feature.settings.ui;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -18,6 +20,7 @@ import id.neotica.holomarket.R;
 import id.neotica.holomarket.feature.home.ui.MainActivity;
 import id.neotica.holomarket.feature.settings.contract.SettingsView;
 import id.neotica.holomarket.feature.settings.presenter.SettingsPresenter;
+import id.neotica.holomarket.utils.Constants;
 import id.neotica.holomarket.utils.CrashCatcher;
 import id.neotica.holomarket.utils.TopBarHelper;
 
@@ -110,6 +113,22 @@ public class SettingsActivity extends Activity implements SettingsView {
                 presenter.logout();
             }
         });
+
+        Button btnWebsite = (Button) findViewById(R.id.btn_website);
+        btnWebsite.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openLink(Constants.WEBSITE_URL);
+            }
+        });
+
+        Button btnDiscord = (Button) findViewById(R.id.btn_discord);
+        btnDiscord.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openLink(Constants.DISCORD_URL);
+            }
+        });
         TextView tvChangelog = (TextView) findViewById(R.id.tv_changelog);
         tvChangelog.setText(R.string.settings_changelog_text);
 
@@ -148,6 +167,16 @@ public class SettingsActivity extends Activity implements SettingsView {
         ignoreCheckedChange = true;
         cbAdultContent.setChecked(checked);
         ignoreCheckedChange = false;
+    }
+
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.settings_no_browser, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.settings_no_browser, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
