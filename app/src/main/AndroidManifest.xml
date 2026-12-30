@@ -12,7 +12,8 @@
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
-        <activity android:name=".feature.home.ui.MainActivity">
+        <activity android:name=".feature.home.ui.MainActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -20,18 +21,25 @@
         </activity>
         <activity
             android:name=".feature.auth.login.ui.LoginActivity"
-            android:windowSoftInputMode="adjustResize|stateHidden" />
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
         <activity
             android:name=".feature.auth.forgotpassword.ui.ForgotPasswordActivity"
-            android:windowSoftInputMode="adjustResize|stateHidden" />
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
         <activity
             android:name=".feature.auth.register.ui.RegisterActivity"
-            android:windowSoftInputMode="adjustResize|stateHidden" />
-        <activity android:name=".feature.settings.ui.SettingsActivity" />
-        <activity android:name=".feature.category.ui.CategoriesActivity" />
-        <activity android:name=".feature.detail.ui.AppDetailActivity" />
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
+        <activity android:name=".feature.settings.ui.SettingsActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
+        <activity android:name=".feature.category.ui.CategoriesActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
+        <activity android:name=".feature.detail.ui.AppDetailActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
         <activity android:name=".feature.downloads.ui.DownloadsActivity"
-            android:exported="true">
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -53,6 +61,7 @@
             android:grantUriPermissions="true" />
         <activity
             android:name="id.neotica.holomarket.feature.applist.ui.AppListActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
             android:windowSoftInputMode="stateHidden" />
     </application>
 
