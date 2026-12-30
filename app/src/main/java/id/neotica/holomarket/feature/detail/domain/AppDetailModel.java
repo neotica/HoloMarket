@@ -96,34 +96,46 @@ public class AppDetailModel {
     }
 
     /**
-     * @return the version with the highest version code, or null when there are no versions.
+     * @return the version with the highest preferably compatible version code, or null when there are no versions.
      */
-    public VersionModel latestVersion() {
+    public VersionModel latestCompatibleVersion(int sdk) {
         VersionModel latest = null;
         int max = -1;
         for (int i = 0; i < versions.size(); i++) {
             VersionModel version = versions.get(i);
-            if (version != null && version.versionCode > max) {
+            if (version != null && version.versionCode > max && sdk >= version.minSdk && sdk <= version.maxSdk) {
                 max = version.versionCode;
                 latest = version;
+            }
+        }
+        // If no fully compatible version available, return latest possibly incompatible version (only meets minSdk).
+        if (latest == null) {
+            for (int i = 0; i < versions.size(); i++) {
+                VersionModel version = versions.get(i);
+                if (version != null && version.versionCode > max && sdk >= version.minSdk) {
+                    max = version.versionCode;
+                    latest = version;
+                }
+            }
+        }
+        // If no compatible and semi-compatible version available, just return latest.
+        if (latest == null) {
+            for (int i = 0; i < versions.size(); i++) {
+                VersionModel version = versions.get(i);
+                if (version != null && version.versionCode > max) {
+                    max = version.versionCode;
+                    latest = version;
+                }
             }
         }
         return latest;
     }
 
     /**
-     * @return the highest version code, or -1 when there are no versions.
+     * @return the highest preferably compatible version code, or -1 when there are no versions.
      */
-    public int latestVersionCode() {
-        VersionModel latest = latestVersion();
+    public int latestCompatibleVersionCode(int sdk) {
+        VersionModel latest = latestCompatibleVersion(sdk);
         return latest != null ? latest.versionCode : -1;
-    }
-
-    /**
-     * @return the latest version's minimum SDK, or -1 when there are no versions.
-     */
-    public int latestMinSdk() {
-        VersionModel latest = latestVersion();
-        return latest != null ? latest.minSdk : -1;
     }
 }

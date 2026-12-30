@@ -18,7 +18,7 @@ public final class ApkStorage {
     private ApkStorage() {
     }
 
-    static int sdkLevel() {
+    public static int sdkLevel() {
         try {
             return Integer.parseInt(android.os.Build.VERSION.SDK);
         } catch (Throwable ignored) {

@@ -50,25 +50,41 @@ import id.neotica.holomarket.feature.detail.presenter.RatingsPresenter;
 import id.neotica.holomarket.feature.applist.ui.AppListActivity;
 import id.neotica.holomarket.feature.downloads.service.DownloadService;
 import id.neotica.holomarket.utils.AndroidVersionMapper;
+import id.neotica.holomarket.utils.ApkStorage;
 import id.neotica.holomarket.utils.ImageUrlHelper;
 import id.neotica.holomarket.utils.TopBarHelper;
 
 public class AppDetailActivity extends Activity implements RatingsView, AppDetailView {
 
+    private static class VersionDownloadButton {
+        public final Button button;
+        public boolean allowed;
+
+        VersionDownloadButton(Button button, boolean allowed) {
+            this.button = button;
+            this.allowed = allowed;
+        }
+
+        void setEnabled(boolean enabled) {
+            button.setEnabled(allowed && enabled);
+        }
+    }
+
     private TextView tvTitle, tvDesc, tvDeveloper, tvCategories, tvScreenshotsLabel, tvReadMore;
-    private TextView tvMinAndroidVersion;
+    private TextView tvMinAndroidVersion, tvIncompatible;
     private ImageView ivIcon;
     private ImageView ivDetailVerified;
     private LinearLayout llVersions;
     private HorizontalScrollView hsvScreenshots;
     private LinearLayout llScreenshots;
     private Button btDownload;
+    private boolean downloadAllowed = true;
     private LinearLayout llDownloadProgress;
     private TextView tvDownloadProgress;
     private ProgressBar pbDownloadProgress;
     private Button btnDownloadCancel;
     private Button btUninstall;
-    private final List<Button> versionDownloadButtons = new ArrayList<Button>();
+    private final List<VersionDownloadButton> versionDownloadButtons = new ArrayList<>();
     private boolean downloadInProgress = false;
     private RatingBar rbRating;
     private TextView tvRatingInfo;
@@ -107,6 +123,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
         tvTitle = (TextView) findViewById(R.id.tv_detail_title);
         tvDesc = (TextView) findViewById(R.id.tv_detail_desc);
         tvMinAndroidVersion = (TextView) findViewById(R.id.tv_detail_min_android);
+        tvIncompatible = (TextView) findViewById(R.id.tv_detail_incompatible);
         tvDeveloper = (TextView) findViewById(R.id.tv_detail_developer);
         tvCategories = (TextView) findViewById(R.id.tv_detail_categories);
         ivIcon = (ImageView) findViewById(R.id.iv_detail_icon);
@@ -226,13 +243,32 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
         tvTitle.setText(detail.title);
         ivDetailVerified.setVisibility(detail.verified ? View.VISIBLE : View.GONE);
 
-        int latestMinSdk = detail.latestMinSdk();
+        final int currentSdk = ApkStorage.sdkLevel();
+        VersionModel latestVersion = detail.latestCompatibleVersion(currentSdk);
+        int latestMinSdk = latestVersion.minSdk;
         if (latestMinSdk > 0) {
             tvMinAndroidVersion.setText(getString(R.string.detail_min_sdk,
                     AndroidVersionMapper.fromSdkLevel(latestMinSdk).displayName()));
             tvMinAndroidVersion.setVisibility(View.VISIBLE);
+
+            downloadAllowed = currentSdk >= latestMinSdk;
+            if (!downloadAllowed) {
+                tvIncompatible.setText(getString(R.string.detail_incompatible));
+                tvIncompatible.setTextColor(Color.RED);
+                tvIncompatible.setVisibility(View.VISIBLE);
+            } else if (currentSdk > latestVersion.maxSdk) {
+                tvIncompatible.setText(getString(R.string.detail_compat_warning));
+                tvIncompatible.setTextColor(Color.YELLOW);
+                tvIncompatible.setVisibility(View.VISIBLE);
+            } else {
+                tvIncompatible.setVisibility(View.GONE);
+            }
         } else {
             tvMinAndroidVersion.setVisibility(View.GONE);
+
+            tvIncompatible.setText(getString(R.string.detail_compat_warning));
+            tvIncompatible.setTextColor(Color.YELLOW);
+            tvIncompatible.setVisibility(View.VISIBLE);
         }
 
         TextView topBarTitle = (TextView) findViewById(R.id.top_bar_title);
@@ -291,7 +327,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
 
     @Override
     public void renderInstallState(InstallState state) {
-        btDownload.setEnabled(true);
+        btDownload.setEnabled(downloadAllowed);
         btDownload.setVisibility(View.VISIBLE);
         btUninstall.setVisibility(state == InstallState.DOWNLOAD ? View.GONE : View.VISIBLE);
         if (state == InstallState.OPEN) {
@@ -451,6 +487,7 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
         llVersions.removeAllViews();
         versionDownloadButtons.clear();
 
+        int currentSdk = ApkStorage.sdkLevel();
         LayoutInflater inflater = LayoutInflater.from(this);
         for (int i = 0; i < versions.size(); i++) {
             final VersionModel vm = versions.get(i);
@@ -458,13 +495,16 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
                 continue;
             }
 
+            final boolean downloadAllowed = currentSdk >= vm.minSdk;
+
             View row = inflater.inflate(R.layout.item_version, llVersions, false);
             TextView tvVersionName = (TextView) row.findViewById(R.id.tv_version_name);
             TextView tvMinSdk = (TextView) row.findViewById(R.id.tv_min_sdk);
             TextView tvChangelog = (TextView) row.findViewById(R.id.tv_changelog);
+            TextView tvIncompatible = (TextView) row.findViewById(R.id.tv_incompatible);
             Button btnVersionDownload = (Button) row.findViewById(R.id.btn_version_download);
             btnVersionDownload.setEnabled(!downloadInProgress);
-            versionDownloadButtons.add(btnVersionDownload);
+            versionDownloadButtons.add(new VersionDownloadButton(btnVersionDownload, downloadAllowed));
 
             tvVersionName.setText(getString(R.string.detail_version, vm.versionName, vm.versionCode));
             if (vm.minSdk > 0) {
@@ -480,6 +520,18 @@ public class AppDetailActivity extends Activity implements RatingsView, AppDetai
                 tvChangelog.setVisibility(View.VISIBLE);
             } else {
                 tvChangelog.setVisibility(View.GONE);
+            }
+
+            if (!downloadAllowed) {
+                tvIncompatible.setText(getString(R.string.version_incompatible));
+                tvIncompatible.setTextColor(Color.RED);
+                tvIncompatible.setVisibility(View.VISIBLE);
+            } else if (currentSdk > vm.maxSdk) {
+                tvIncompatible.setText(getString(R.string.version_compat_warning));
+                tvIncompatible.setTextColor(Color.YELLOW);
+                tvIncompatible.setVisibility(View.VISIBLE);
+            } else {
+                tvIncompatible.setVisibility(View.GONE);
             }
 
             btnVersionDownload.setOnClickListener(new View.OnClickListener() {
